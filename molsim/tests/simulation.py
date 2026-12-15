@@ -116,8 +116,48 @@ def test_simulation_cpp():
 
             raise AssertionError(f"Failed to match reference data for {key}!")
 
+def test_functional():
+    from molsim.classes import Simulation as Sim
+
+    mol = get_test_mol()
+    src = get_test_source()
+    ll, ul = get_test_limits()
+
+    sim = Sim(ll=ll, ul=ul, mol=mol, source=src, line_profile="gaussian")
+
+    from molsim.molsim_cpp.functional import calc_tau
+
+    atol = 1e-20
+    rtol = 1e-14
+
+    refarray = sim.spectrum.tau
+    calcarray = calc_tau(sim.aij, sim.gup, sim.eup, sim.spectrum.frequency, src.column, src.Tex, src.dV, mol.q(src.Tex))
+
+    if not np.allclose(refarray, calcarray, rtol=rtol, atol=atol, equal_nan=True):
+        np.set_printoptions(threshold=sys.maxsize)
+        print("Reference:")
+        print(refarray)
+        print("Computed values:")
+        print(calcarray)
+        print("Absolute Value of Difference:")
+        adiff = np.abs(refarray-calcarray)
+        print(adiff)
+        m = np.argmax(adiff)
+        print(f"Max Absolute Value of Difference at {m}:")
+        print(f"Ref:  {refarray[m]:0.8e}")
+        print(f"Calc: {calcarray[m]:0.8e}")
+        print(f"Diff: {calcarray[m]-refarray[m]}")
+        check = np.abs(refarray)*rtol+atol
+        for i in range(check.size):
+            if adiff[i] > check[i]:
+                print(f"Relative Difference problem at :", i)
+                print(f"Ref:      {refarray[i]:0.8e}")
+                print(f"Calc:     {calcarray[i]:0.8e}")
+                print(f"Diff:     {calcarray[i]-refarray[i]}")
+                print(f"Rel diff: {adiff[i]/refarray[i]}")
 
 
 if __name__ == '__main__':
     test_simulation_py()
     test_simulation_cpp()
+    test_functional()
