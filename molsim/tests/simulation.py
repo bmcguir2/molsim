@@ -74,7 +74,7 @@ def test_simulation_py():
             raise AssertionError(f"Failed to match reference data for {key}!")
 
 def test_simulation_cpp():
-    from molsim.molsim_cpp import Simulation as Sim
+    from molsim.core import Simulation as Sim
 
     mol = get_test_mol()
     src = get_test_source()
@@ -125,7 +125,7 @@ def test_functional():
 
     sim = Sim(ll=ll, ul=ul, mol=mol, source=src, line_profile="gaussian")
 
-    from molsim.molsim_cpp.functional import calc_tau
+    from molsim.core import calc_tau
 
     atol = 1e-20
     rtol = 1e-14

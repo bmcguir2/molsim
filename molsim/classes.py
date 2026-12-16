@@ -6,10 +6,9 @@ from molsim.constants import ccm, cm, ckm, h, k, kcm
 from molsim.stats import get_rms
 from molsim.utils import _trim_arr, find_nearest, find_nearest_vectorized, _make_gauss, _apply_vlsr, _apply_beam, _make_fmted_qnstr
 from molsim.file_io import _read_txt, _read_xy
-from molsim.fortran_accel import make_gauss as make_gaussians_accel
-from molsim.fortran_accel import calc_tb as calc_Tb_accel
-from molsim.fortran_accel import calc_tau as calc_tau_fort
-#from molsim.cxx import calc_tau as calc_tau_accel
+from molsim.core import make_gaussians as make_gaussians_accel
+from molsim.core import calc_Tb as calc_Tb_accel
+from molsim.core import calc_tau as calc_tau_accel
 from scipy.interpolate import interp1d
 from astropy import units
 from astropy.coordinates import SkyCoord, EarthLocation
@@ -1239,7 +1238,7 @@ class Simulation(object):
 		
 	def _calc_tau(self):
 
-		# calc_tau_accel implements the following in Fortran
+		# calc_tau_accel implements the following in C++
 		# self.spectrum.tau = (np.log(2)**0.5 * (self.aij * cm**3 * (self.source.column * 100**2) *
 		# 						self.gup * (np.exp(-self.eup/self.source.Tex)) *
 		# 					 	(np.expm1(h*self.spectrum.frequency*1E6/(k*self.source.Tex)))
@@ -1249,11 +1248,8 @@ class Simulation(object):
 		# 						self.source.dV*1000 * self.mol.q(self.source.Tex)
 		# 					)
 		# 			)
-		# self.spectrum.tau = calc_tau_accel(self.aij, self.gup, self.eup, self.spectrum.frequency,
-		# 		 	   					   self.source.column, self.source.Tex, self.source.dV, self.mol.q(self.source.Tex))
-		self.spectrum.tau = calc_tau_fort(self.aij, self.gup, self.eup, self.spectrum.frequency,
-				 	   					   self.source.column, self.source.Tex, self.source.dV, self.mol.q(self.source.Tex),
-					   					   h, k, cm)
+		self.spectrum.tau = calc_tau_accel(self.aij, self.gup, self.eup, self.spectrum.frequency,
+				 	   					   self.source.column, self.source.Tex, self.source.dV, self.mol.q(self.source.Tex))
 
 		#Set the tau (intensity) of a transition to 0 if it exceeds the tau_threshold. 
 		#Implemented to exclude optically thick transitions from least-squares fitting routine

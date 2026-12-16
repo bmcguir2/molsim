@@ -1,13 +1,12 @@
 [build-system]
-# numpy>=2.0 is required for dependency('numpy') support in meson.build
-requires = ["meson-python>=0.15.0", "numpy>=2.0", "pybind11"]
-build-backend = "mesonpy"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [project]
 name = "molsim"
 version = "0.6.0"
 requires-python = ">=3.10"
-dependencies = ["numpy"]
+dependencies = ["numpy", "molsim-core"]
 
 [project.optional-dependencies]
 dev = [
